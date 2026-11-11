@@ -21,6 +21,13 @@ internals; re-derive from a fresh capture and update both).
   - Event row (0-indexed): `5`=direction (0 recv, 1 sent), `9`=SMS text **or** MMS label, `14`=MMS content (caption+attachments) or null, `15`=other party, `17`=tmpId, `last`=threadId.
   - Attachments: images carry sizes `[[code,w,h],…]`; **videos have `null` sizes** — decode as `[]`.
 - Attachment bytes: `GET https://voice.google.com/u/{authUser}/a/i/{id}?s={sizeCode}` — plain cookie, no SAPISIDHASH.
+## Thread ids are deterministic
++
+Thread id for a phone number is `t.+{E.164}` (e.g. `t.+14697590653`) — construct it directly to send without `listThreads()`. The Discord bridge relies on this for Discord→phone sends.
++
+## Playwright login mitigations
++
+Google blocks automated Chromium login ("Couldn't sign you in"). Mitigations that worked: `--disable-blink-features=AutomationControlled --no-first-run --no-default-browser-check`, hide `navigator.webdriver` via init script, real (non-HeadlessChrome) UA. Persistent profile is single-account → `X-Goog-AuthUser: 0` (a `1` from a multi-account jar 401s); persist `GV_AUTH_USER=0` on browser refresh. Headless trap: Playwright's persistent context auto-turns headless when the profile dir exists — pass `--no-headless` and `rm -rf .gv-browser-profile` for a visible window. After login, headless recurring refresh takes ~5s and is cron-able.
 
 ## Auth
 
