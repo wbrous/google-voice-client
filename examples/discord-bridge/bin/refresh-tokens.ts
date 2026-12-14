@@ -122,7 +122,7 @@ async function captureOnce(): Promise<boolean> {
       return false;
     }
 
-    const composer = page.locator('textarea[placeholder="Type a message"]');
+    const composer = page.locator("textarea.message-input");
     await composer.waitFor({ state: "visible", timeout: 15_000 });
     await composer.click();
     await composer.fill(MESSAGE_TEXT);
